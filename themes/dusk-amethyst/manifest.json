@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "Clover NTP — Dusk Amethyst",
+  "version": "1.2.27385",
+  "description": "Pre-built Chromium toolbar theme matching the Dusk Amethyst preset in Clover NTP.",
+  "theme": {
+    "colors": {
+      "frame": [
+        21,
+        18,
+        27
+      ],
+      "frame_inactive": [
+        17,
+        15,
+        22
+      ],
+      "frame_incognito": [
+        33,
+        27,
+        43
+      ],
+      "frame_incognito_inactive": [
+        24,
+        20,
+        31
+      ],
+      "background_tab": [
+        21,
+        18,
+        27
+      ],
+      "background_tab_inactive": [
+        17,
+        15,
+        22
+      ],
+      "background_tab_incognito": [
+        33,
+        27,
+        43
+      ],
+      "background_tab_incognito_inactive": [
+        24,
+        20,
+        31
+      ],
+      "toolbar": [
+        29,
+        25,
+        38
+      ],
+      "tab_text": [
+        236,
+        230,
+        245
+      ],
+      "tab_background_text": [
+        152,
+        142,
+        168
+      ],
+      "tab_background_text_inactive": [
+        114,
+        106,
+        127
+      ],
+      "tab_background_text_incognito": [
+        236,
+        236,
+        236
+      ],
+      "tab_background_text_incognito_inactive": [
+        192,
+        192,
+        192
+      ],
+      "bookmark_text": [
+        152,
+        142,
+        168
+      ],
+      "toolbar_button_icon": [
+        181,
+        173,
+        195
+      ],
+      "omnibox_background": [
+        39,
+        34,
+        51
+      ],
+      "omnibox_text": [
+        236,
+        230,
+        245
+      ],
+      "ntp_background": [
+        21,
+        18,
+        27
+      ],
+      "ntp_text": [
+        236,
+        230,
+        245
+      ],
+      "ntp_link": [
+        184,
+        150,
+        240
+      ]
+    }
+  }
+}

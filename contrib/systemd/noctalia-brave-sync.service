@@ -1,0 +1,7 @@
+[Unit]
+Description=Sync the Noctalia palette to Brave New Tab page
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/noctalia-brave-sync.py

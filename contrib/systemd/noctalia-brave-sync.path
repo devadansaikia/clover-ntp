@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the Noctalia Brave theme palette
+
+[Path]
+PathChanged=%h/.cache/noctalia/brave-origin-theme/manifest.json
+Unit=noctalia-brave-sync.service
+
+[Install]
+WantedBy=default.target

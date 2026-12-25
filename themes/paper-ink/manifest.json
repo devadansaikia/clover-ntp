@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "Clover NTP — Paper Ink",
+  "version": "1.2.29326",
+  "description": "Pre-built Chromium toolbar theme matching the Paper Ink preset in Clover NTP.",
+  "theme": {
+    "colors": {
+      "frame": [
+        242,
+        240,
+        235
+      ],
+      "frame_inactive": [
+        234,
+        231,
+        226
+      ],
+      "frame_incognito": [
+        85,
+        84,
+        83
+      ],
+      "frame_incognito_inactive": [
+        107,
+        106,
+        104
+      ],
+      "background_tab": [
+        242,
+        240,
+        235
+      ],
+      "background_tab_inactive": [
+        234,
+        231,
+        226
+      ],
+      "background_tab_incognito": [
+        85,
+        84,
+        83
+      ],
+      "background_tab_incognito_inactive": [
+        107,
+        106,
+        104
+      ],
+      "toolbar": [
+        252,
+        252,
+        251
+      ],
+      "tab_text": [
+        24,
+        24,
+        24
+      ],
+      "tab_background_text": [
+        102,
+        98,
+        92
+      ],
+      "tab_background_text_inactive": [
+        139,
+        135,
+        130
+      ],
+      "tab_background_text_incognito": [
+        236,
+        236,
+        236
+      ],
+      "tab_background_text_incognito_inactive": [
+        192,
+        192,
+        192
+      ],
+      "bookmark_text": [
+        102,
+        98,
+        92
+      ],
+      "toolbar_button_icon": [
+        75,
+        72,
+        68
+      ],
+      "omnibox_background": [
+        254,
+        254,
+        254
+      ],
+      "omnibox_text": [
+        24,
+        24,
+        24
+      ],
+      "ntp_background": [
+        242,
+        240,
+        235
+      ],
+      "ntp_text": [
+        24,
+        24,
+        24
+      ],
+      "ntp_link": [
+        24,
+        24,
+        24
+      ]
+    }
+  }
+}

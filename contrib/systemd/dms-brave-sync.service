@@ -1,0 +1,8 @@
+[Unit]
+Description=Sync the DankMaterialShell palette to Brave (theme extension + new tab page)
+# DMS can rewrite its colors several times in a row; never let the rate limiter stop the watcher.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dms-brave-sync.py

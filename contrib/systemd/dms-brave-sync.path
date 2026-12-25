@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the DankMaterialShell palette
+
+[Path]
+PathChanged=%h/.cache/dms/dms-colors.json
+Unit=dms-brave-sync.service
+
+[Install]
+WantedBy=default.target

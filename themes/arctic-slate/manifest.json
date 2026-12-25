@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "Clover NTP — Arctic Slate",
+  "version": "1.2.15318",
+  "description": "Pre-built Chromium toolbar theme matching the Arctic Slate preset in Clover NTP.",
+  "theme": {
+    "colors": {
+      "frame": [
+        17,
+        22,
+        25
+      ],
+      "frame_inactive": [
+        14,
+        18,
+        21
+      ],
+      "frame_incognito": [
+        24,
+        35,
+        39
+      ],
+      "frame_incognito_inactive": [
+        17,
+        25,
+        28
+      ],
+      "background_tab": [
+        17,
+        22,
+        25
+      ],
+      "background_tab_inactive": [
+        14,
+        18,
+        21
+      ],
+      "background_tab_incognito": [
+        24,
+        35,
+        39
+      ],
+      "background_tab_incognito_inactive": [
+        17,
+        25,
+        28
+      ],
+      "toolbar": [
+        22,
+        30,
+        35
+      ],
+      "tab_text": [
+        229,
+        239,
+        242
+      ],
+      "tab_background_text": [
+        136,
+        155,
+        163
+      ],
+      "tab_background_text_inactive": [
+        102,
+        117,
+        123
+      ],
+      "tab_background_text_incognito": [
+        236,
+        236,
+        236
+      ],
+      "tab_background_text_incognito_inactive": [
+        192,
+        192,
+        192
+      ],
+      "bookmark_text": [
+        136,
+        155,
+        163
+      ],
+      "toolbar_button_icon": [
+        169,
+        184,
+        191
+      ],
+      "omnibox_background": [
+        31,
+        41,
+        47
+      ],
+      "omnibox_text": [
+        229,
+        239,
+        242
+      ],
+      "ntp_background": [
+        17,
+        22,
+        25
+      ],
+      "ntp_text": [
+        229,
+        239,
+        242
+      ],
+      "ntp_link": [
+        124,
+        198,
+        214
+      ]
+    }
+  }
+}

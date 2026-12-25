@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "Clover NTP — Chiaroscuro Ochre",
+  "version": "1.2.19117",
+  "description": "Pre-built Chromium toolbar theme matching the Chiaroscuro Ochre preset in Clover NTP.",
+  "theme": {
+    "colors": {
+      "frame": [
+        24,
+        21,
+        18
+      ],
+      "frame_inactive": [
+        20,
+        17,
+        15
+      ],
+      "frame_incognito": [
+        38,
+        32,
+        25
+      ],
+      "frame_incognito_inactive": [
+        27,
+        24,
+        18
+      ],
+      "background_tab": [
+        24,
+        21,
+        18
+      ],
+      "background_tab_inactive": [
+        20,
+        17,
+        15
+      ],
+      "background_tab_incognito": [
+        38,
+        32,
+        25
+      ],
+      "background_tab_incognito_inactive": [
+        27,
+        24,
+        18
+      ],
+      "toolbar": [
+        34,
+        30,
+        26
+      ],
+      "tab_text": [
+        236,
+        230,
+        223
+      ],
+      "tab_background_text": [
+        156,
+        148,
+        139
+      ],
+      "tab_background_text_inactive": [
+        118,
+        111,
+        104
+      ],
+      "tab_background_text_incognito": [
+        236,
+        236,
+        236
+      ],
+      "tab_background_text_incognito_inactive": [
+        192,
+        192,
+        192
+      ],
+      "bookmark_text": [
+        156,
+        148,
+        139
+      ],
+      "toolbar_button_icon": [
+        184,
+        177,
+        168
+      ],
+      "omnibox_background": [
+        43,
+        39,
+        33
+      ],
+      "omnibox_text": [
+        236,
+        230,
+        223
+      ],
+      "ntp_background": [
+        24,
+        21,
+        18
+      ],
+      "ntp_text": [
+        236,
+        230,
+        223
+      ],
+      "ntp_link": [
+        214,
+        182,
+        133
+      ]
+    }
+  }
+}

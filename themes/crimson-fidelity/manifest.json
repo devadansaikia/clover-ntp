@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "Clover NTP — Crimson Fidelity",
+  "version": "1.2.39690",
+  "description": "Pre-built Chromium toolbar theme matching the Crimson Fidelity preset in Clover NTP.",
+  "theme": {
+    "colors": {
+      "frame": [
+        22,
+        16,
+        17
+      ],
+      "frame_inactive": [
+        18,
+        13,
+        14
+      ],
+      "frame_incognito": [
+        38,
+        19,
+        20
+      ],
+      "frame_incognito_inactive": [
+        27,
+        14,
+        15
+      ],
+      "background_tab": [
+        22,
+        16,
+        17
+      ],
+      "background_tab_inactive": [
+        18,
+        13,
+        14
+      ],
+      "background_tab_incognito": [
+        38,
+        19,
+        20
+      ],
+      "background_tab_incognito_inactive": [
+        27,
+        14,
+        15
+      ],
+      "toolbar": [
+        33,
+        22,
+        24
+      ],
+      "tab_text": [
+        240,
+        228,
+        229
+      ],
+      "tab_background_text": [
+        161,
+        140,
+        142
+      ],
+      "tab_background_text_inactive": [
+        121,
+        104,
+        106
+      ],
+      "tab_background_text_incognito": [
+        236,
+        236,
+        236
+      ],
+      "tab_background_text_incognito_inactive": [
+        192,
+        192,
+        192
+      ],
+      "bookmark_text": [
+        161,
+        140,
+        142
+      ],
+      "toolbar_button_icon": [
+        189,
+        171,
+        172
+      ],
+      "omnibox_background": [
+        43,
+        29,
+        32
+      ],
+      "omnibox_text": [
+        240,
+        228,
+        229
+      ],
+      "ntp_background": [
+        22,
+        16,
+        17
+      ],
+      "ntp_text": [
+        240,
+        228,
+        229
+      ],
+      "ntp_link": [
+        224,
+        93,
+        98
+      ]
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "manifest_version": 3,
+  "name": "Clover NTP — Clover Moss",
+  "version": "1.2.49965",
+  "description": "Pre-built Chromium toolbar theme matching the Clover Moss preset in Clover NTP.",
+  "theme": {
+    "colors": {
+      "frame": [
+        17,
+        22,
+        19
+      ],
+      "frame_inactive": [
+        14,
+        18,
+        16
+      ],
+      "frame_incognito": [
+        24,
+        35,
+        28
+      ],
+      "frame_incognito_inactive": [
+        17,
+        25,
+        20
+      ],
+      "background_tab": [
+        17,
+        22,
+        19
+      ],
+      "background_tab_inactive": [
+        14,
+        18,
+        16
+      ],
+      "background_tab_incognito": [
+        24,
+        35,
+        28
+      ],
+      "background_tab_incognito_inactive": [
+        17,
+        25,
+        20
+      ],
+      "toolbar": [
+        22,
+        30,
+        26
+      ],
+      "tab_text": [
+        228,
+        236,
+        230
+      ],
+      "tab_background_text": [
+        139,
+        155,
+        144
+      ],
+      "tab_background_text_inactive": [
+        104,
+        117,
+        108
+      ],
+      "tab_background_text_incognito": [
+        236,
+        236,
+        236
+      ],
+      "tab_background_text_incognito_inactive": [
+        192,
+        192,
+        192
+      ],
+      "bookmark_text": [
+        139,
+        155,
+        144
+      ],
+      "toolbar_button_icon": [
+        170,
+        183,
+        174
+      ],
+      "omnibox_background": [
+        30,
+        40,
+        35
+      ],
+      "omnibox_text": [
+        228,
+        236,
+        230
+      ],
+      "ntp_background": [
+        17,
+        22,
+        19
+      ],
+      "ntp_text": [
+        228,
+        236,
+        230
+      ],
+      "ntp_link": [
+        126,
+        198,
+        153
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Release zips & personal backups
+*.zip
+clover-ntp-*.zip
+clover-ntp-settings*.json
+dms-newtab-settings*.json

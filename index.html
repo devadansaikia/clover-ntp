@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab</title>
+  <link rel="icon" type="image/svg+xml" href="icons/clover.svg">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: rgba(16, 16, 16, 1.00);
+      --bg-surface: rgba(28, 28, 28, 0.76);
+      --bg-surface-hover: rgba(42, 42, 42, 0.88);
+      --bg-modal: rgba(20, 20, 20, 0.95);
+      --text-primary: #ebebeb;
+      --text-secondary: #8e8e8e;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.11);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-focus: rgba(255, 255, 255, 0.30);
+
+      --surface-elevated: rgba(255, 255, 255, 0.04);
+      --surface-elevated-hover: rgba(255, 255, 255, 0.08);
+      --surface-group: rgba(255, 255, 255, 0.025);
+      --surface-active: rgba(255, 255, 255, 0.12);
+      --surface-input: rgba(0, 0, 0, 0.35);
+      --surface-inset: rgba(0, 0, 0, 0.24);
+      --dropdown-underlay: #121316;
+      --overlay-scrim: rgba(0, 0, 0, 0.52);
+      --drawer-scrim: rgba(0, 0, 0, 0.28);
+      --kbd-bg: rgba(255, 255, 255, 0.07);
+      --btn-ghost-bg: rgba(255, 255, 255, 0.05);
+      --btn-danger-bg: rgba(209, 107, 107, 0.18);
+      --btn-danger-fg: #f08a8a;
+      --btn-danger-border: rgba(209, 107, 107, 0.55);
+      --shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.22);
+      --shadow-mid: 0 12px 36px rgba(0, 0, 0, 0.28);
+      --shadow-strong: 0 22px 60px rgba(0, 0, 0, 0.50);
+
+      --stack-top: 35%;
+      --stack-left: 50%;
+      --stack-gap: 20px;
+
+      --ui-font: system-ui, -apple-system, 'Inter', sans-serif;
+
+      --clock-size: 5.2rem;
+      --clock-weight: 250;
+      --clock-tracking: -0.04em;
+      --clock-font: var(--ui-font);
+
+      --greet-size: 1.05rem;
+      --greet-weight: 400;
+
+      --search-width: 580px;
+      --search-height: 50px;
+      --search-radius: 999px;
+    }
+    :root[data-tone="light"] {
+      color-scheme: light;
+      --surface-elevated: rgba(24, 24, 24, 0.04);
+      --surface-elevated-hover: rgba(24, 24, 24, 0.08);
+      --surface-group: rgba(24, 24, 24, 0.03);
+      --surface-active: rgba(24, 24, 24, 0.09);
+      --surface-input: rgba(255, 255, 255, 0.85);
+      --surface-inset: rgba(24, 24, 24, 0.05);
+      --dropdown-underlay: #f7f5f0;
+      --overlay-scrim: rgba(24, 24, 24, 0.24);
+      --drawer-scrim: rgba(24, 24, 24, 0.14);
+      --kbd-bg: rgba(24, 24, 24, 0.06);
+      --btn-ghost-bg: rgba(24, 24, 24, 0.05);
+      --btn-danger-bg: rgba(185, 58, 58, 0.10);
+      --btn-danger-fg: #9f2d2d;
+      --btn-danger-border: rgba(185, 58, 58, 0.42);
+      --shadow-soft: 0 4px 16px rgba(24, 24, 24, 0.08);
+      --shadow-mid: 0 10px 30px rgba(24, 24, 24, 0.10);
+      --shadow-strong: 0 20px 56px rgba(24, 24, 24, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--ui-font);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Background Wallpaper Layer (opt-in) */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    body.has-wallpaper #bg-layer { opacity: 1; }
+    #bg-image, #bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    #bg-scrim, #bg-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: background 0.25s ease;
+    }
+    body.wp-live-video #bg-scrim {
+      transition: background 0.75s ease;
+    }
+
+    /* Main Stack Container */
+    #canvas-root {
+      position: relative;
+      z-index: 1;
+      width: 100vw; height: 100vh;
+    }
+    #widget-stack {
+      position: absolute;
+      top: var(--stack-top);
+      left: var(--stack-left);
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--stack-gap);
+      width: 100%;
+      max-width: 90vw;
+    }
+
+    [hidden] { display: none !important; }
+
+    .widget-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: box-shadow 0.2s ease, background-color 0.2s ease, outline-color 0.2s ease;
+    }
+    .widget-item.hidden-widget { display: none !important; }
+
+    /* Free canvas: the stack stops being a transformed box, so absolutely
+       positioned widgets map straight onto the viewport. */
+    body.layout-free #widget-stack {
+      top: 0; left: 0;
+      transform: none;
+      width: 100%; height: 100%;
+      max-width: none;
+      display: block;
+      pointer-events: none;
+    }
+    body.layout-free .widget-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: max-content;
+      max-width: min(92vw, 860px);
+      pointer-events: auto;
+    }
+
+    /* Edit mode (free canvas only) */
+    body.edit-mode .widget-item {
+      cursor: grab;
+      touch-action: none;
+      padding: 8px 14px;
+      border-radius: 14px;
+      outline: 1px dashed var(--border-focus);
+      outline-offset: 2px;
+    }
+    body.edit-mode .widget-item > * { pointer-events: none; }
+    body.edit-mode .widget-item:hover { outline-color: var(--accent); }
+    body.edit-mode .widget-item.selected,
+    body.edit-mode .widget-item:focus {
+      z-index: 5;
+      outline: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-mid);
+    }
+    body.edit-mode .widget-item.dragging {
+      cursor: grabbing;
+      transition: none;
+      box-shadow: var(--shadow-strong);
+    }
+    body.edit-mode .widget-item::after {
+      content: attr(data-widget);
+      position: absolute;
+      left: 50%; top: -8px;
+      transform: translate(-50%, -100%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Clock */
+    #clock-display {
+      font-size: var(--clock-size);
+      font-weight: var(--clock-weight);
+      letter-spacing: var(--clock-tracking);
+      font-family: var(--clock-font);
+      line-height: 1.05;
+      color: var(--color-clock, var(--text-primary));
+      opacity: var(--clock-text-opacity, 1);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 0.22em;
+    }
+    #clock-seconds, #clock-ampm {
+      font-size: 0.32em;
+      font-weight: 400;
+      color: var(--color-clock-sec, var(--text-secondary));
+      letter-spacing: 0.04em;
+    }
+
+    /* Greeting */
+    #greeting-display {
+      font-size: var(--greet-size);
+      font-weight: var(--greet-weight);
+      color: var(--color-greeting, var(--text-secondary));
+      opacity: var(--greet-text-opacity, 1);
+      letter-spacing: 0.01em;
+    }
+
+    /* Search Bar */
+    #search-form {
+      position: relative;
+      width: var(--search-width);
+      max-width: 90vw;
+      height: var(--search-height);
+      background: var(--color-search-bg, var(--bg-surface));
+      border: 1px solid var(--color-search-border, var(--border-subtle));
+      border-radius: var(--search-radius);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      backdrop-filter: var(--search-backdrop, blur(16px));
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    #search-form:focus-within {
+      border-color: var(--border-focus);
+      background: var(--color-search-bg-hover, var(--bg-surface-hover));
+      box-shadow: var(--search-shadow, var(--shadow-mid));
+    }
+    #engine-btn {
+      background: var(--color-search-engine-bg, var(--accent-soft));
+      color: var(--color-search-engine, var(--accent));
+      opacity: var(--search-engine-opacity, 1);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    #bang-badge {
+      display: none;
+      background: var(--color-search-engine, var(--accent));
+      color: var(--on-accent, #111);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--color-search-fg, var(--color-search-auto-fg, var(--text-primary)));
+      font-size: 0.96rem;
+      font-family: inherit;
+      user-select: text;
+    }
+    #search-input::placeholder {
+      color: var(--color-search-hint, var(--color-search-placeholder, var(--color-search-auto-sec, var(--text-secondary))));
+      opacity: var(--search-hint-css-opacity, 0.65);
+    }
+    #calc-preview {
+      display: none;
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--color-search-engine, var(--accent));
+      background: var(--color-search-engine-bg, var(--accent-soft));
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Quick Links */
+    #links-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .quick-link {
+      text-decoration: none;
+      color: var(--color-links-fg, var(--color-links-auto-sec, var(--text-secondary)));
+      background: var(--color-links-bg, var(--bg-surface));
+      border: 1px solid var(--color-links-border, var(--border-subtle));
+      backdrop-filter: var(--links-backdrop, none);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      transition: all 0.18s ease;
+    }
+    .quick-link:hover {
+      color: var(--color-links-fg-hover, var(--color-links-auto-fg, var(--text-primary)));
+      border-color: var(--border-focus);
+      background: var(--color-links-bg-hover, var(--bg-surface-hover));
+      transform: translateY(-1px);
+    }
+
+    /* Edit banner & snap guides */
+    #drag-banner {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(94vw, 900px);
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-focus);
+      padding: 8px 10px 8px 18px;
+      border-radius: 18px;
+      font-size: 0.82rem;
+      gap: 10px 14px;
+      align-items: center;
+      z-index: 60;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-mid);
+    }
+    body.edit-mode #drag-banner { display: flex; }
+    #drag-banner .banner-text { display: flex; flex-direction: column; gap: 1px; }
+    #drag-banner .banner-hint { font-size: 0.72rem; color: var(--text-secondary); }
+    .guide-line {
+      display: none;
+      position: fixed;
+      background: var(--accent);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 40;
+    }
+    #guide-v { width: 1px; height: 100vh; left: 50vw; top: 0; }
+    #guide-h { height: 1px; width: 100vw; top: 50vh; left: 0; }
+
+    /* Subtle Corner Settings Trigger */
+    #settings-trigger {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-search-bg, var(--bg-surface));
+      border: 1px solid var(--color-search-border, var(--border-subtle));
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.32;
+      transition: opacity 0.2s, transform 0.2s, border-color 0.2s;
+      z-index: 50;
+    }
+    #settings-trigger:hover {
+      opacity: 1;
+      color: var(--text-primary);
+      border-color: var(--border-focus);
+      transform: rotate(30deg);
+    }
+    #settings-trigger svg { width: 17px; height: 17px; }
+
+    /* Edit-layout trigger (only visible on the free canvas, outside edit mode) */
+    #edit-trigger {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 64px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-search-bg, var(--bg-surface));
+      border: 1px solid var(--color-search-border, var(--border-subtle));
+      color: var(--text-secondary);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.32;
+      transition: opacity 0.2s, border-color 0.2s;
+      z-index: 50;
+    }
+    body.layout-free:not(.edit-mode) #edit-trigger { display: flex; }
+    #edit-trigger:hover { opacity: 1; color: var(--text-primary); border-color: var(--border-focus); }
+    #edit-trigger svg { width: 17px; height: 17px; }
+
+    /* Settings Floating Right Inspector Drawer */
+    #settings-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      z-index: 100;
+      pointer-events: none;
+      transition: opacity 0.14s ease, background 0.18s ease;
+    }
+    #settings-overlay.open {
+      display: block;
+      pointer-events: auto;
+    }
+    #settings-overlay.peeking {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #settings-modal {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: 544px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      display: flex;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      box-shadow: var(--shadow-strong);
+      backdrop-filter: blur(22px) saturate(1.2);
+      transition: transform 0.18s ease, width 0.18s ease;
+    }
+    #settings-sidebar {
+      width: 144px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-subtle);
+      padding: 14px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-y: auto;
+    }
+    .nav-group-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      opacity: 0.62;
+      padding: 10px 8px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .nav-group-label:first-child { padding-top: 2px; }
+    .tab-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .tab-btn:hover { color: var(--text-primary); background: var(--surface-elevated); }
+    .tab-btn.active {
+      background: var(--surface-active);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .tab-btn.active svg {
+      opacity: 1;
+      color: var(--text-primary);
+    }
+    .tab-btn.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    #close-settings-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent, #101010);
+      border: 1px solid transparent;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    #close-settings-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    #close-settings-btn:active {
+      transform: translateY(0);
+    }
+    #close-settings-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .sidebar-version {
+      font-size: 0.64rem;
+      font-family: ui-monospace, "JetBrains Mono", monospace;
+      color: var(--text-secondary);
+      opacity: 0.52;
+      letter-spacing: 0.04em;
+    }
+    #settings-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #settings-header {
+      flex-shrink: 0;
+      min-height: 56px;
+      padding: 12px 14px 10px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-modal);
+    }
+    .settings-header-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    #settings-pane-title { font-size: 0.96rem; font-weight: 600; line-height: 1.2; }
+    #settings-pane-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .header-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .header-icon-btn:hover { color: var(--text-primary); border-color: var(--border-focus); background: var(--surface-elevated-hover); }
+    .header-icon-btn svg { width: 15px; height: 15px; }
+    #settings-content {
+      flex: 1;
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+    .pane-title { font-size: 1.02rem; font-weight: 600; margin-bottom: 2px; }
+    .pane-sub { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
+
+    /* Responsive drawer breakpoints */
+    @media (max-width: 1759px) and (min-width: 1200px) {
+      #settings-modal { width: 430px; }
+      #settings-sidebar { width: 50px; padding: 12px 6px; align-items: center; }
+      .nav-group-label {
+        width: 24px;
+        height: 1px;
+        padding: 0;
+        margin: 6px 0;
+        font-size: 0;
+        background: var(--border-subtle);
+      }
+      .nav-group-label:first-child { display: none; }
+      .tab-btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        justify-content: center;
+      }
+      .tab-btn .tab-label { display: none; }
+      .tab-btn.active::before { left: -6px; top: 8px; bottom: 8px; }
+      .sidebar-footer { width: 100%; }
+      #close-settings-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+      #close-settings-btn .done-label { display: none; }
+    }
+    @media (max-width: 1199px) {
+      #settings-overlay.open {
+        background: var(--drawer-scrim);
+      }
+      #settings-modal {
+        width: min(460px, calc(100vw - 24px));
+      }
+      #settings-sidebar { width: 50px; padding: 12px 6px; align-items: center; }
+      .nav-group-label {
+        width: 24px;
+        height: 1px;
+        padding: 0;
+        margin: 6px 0;
+        font-size: 0;
+        background: var(--border-subtle);
+      }
+      .nav-group-label:first-child { display: none; }
+      .tab-btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        justify-content: center;
+      }
+      .tab-btn .tab-label { display: none; }
+      .tab-btn.active::before { left: -6px; top: 8px; bottom: 8px; }
+      .sidebar-footer { width: 100%; }
+      #close-settings-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+      #close-settings-btn .done-label { display: none; }
+    }
+
+    .ctrl-group {
+      background: var(--surface-group);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+    .ctrl-val { font-family: monospace; color: var(--accent); font-size: 0.74rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="text"], select {
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      outline: none;
+      user-select: text;
+      min-width: 0;
+    }
+    select option {
+      background-color: var(--dropdown-underlay);
+      color: var(--text-primary);
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--border-focus); }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      padding: 2px;
+      background: var(--surface-input);
+      cursor: pointer;
+      vertical-align: middle;
+      transition: border-color 0.2s;
+      flex-shrink: 0;
+    }
+    input[type="color"]:hover, input[type="color"]:focus {
+      border-color: var(--border-focus);
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 5px;
+    }
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+    }
+    .style-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .style-pill:hover { color: var(--text-primary); }
+    .style-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .style-pill-dot {
+      display: none;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .style-pill.modified .style-pill-dot { display: inline-block; }
+    .style-pane { display: none; flex-direction: column; gap: 10px; }
+    .style-pane.active { display: flex; }
+    .style-subblock {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .style-subblock:first-child { padding-top: 0; border-top: none; }
+    .color-section-header {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .color-input-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .color-input-pair input[type="text"] {
+      width: 92px;
+    }
+    .icon-reset-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s, color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .icon-reset-btn svg { width: 12px; height: 12px; }
+    .icon-reset-btn:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--border-focus);
+    }
+    .icon-reset-btn.is-default {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: -2px;
+    }
+    .opacity-row > span:first-child {
+      min-width: 72px;
+    }
+    .opacity-row input[type="range"] {
+      flex: 1;
+    }
+    .opacity-row .ctrl-val {
+      min-width: 34px;
+      text-align: right;
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+    }
+    .btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-focus);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn-ghost {
+      background: var(--btn-ghost-bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-danger {
+      background: var(--btn-danger-bg);
+      color: var(--btn-danger-fg);
+      border: 1px solid var(--btn-danger-border);
+    }
+    input[type="text"].hex-invalid {
+      border-color: #d16b6b !important;
+      animation: hex-flash 0.55s ease;
+    }
+    @keyframes hex-flash {
+      0%, 100% { border-color: #d16b6b; box-shadow: 0 0 0 0 rgba(209, 107, 107, 0); }
+      30%, 65% { border-color: #f08a8a; box-shadow: 0 0 0 2px rgba(209, 107, 107, 0.35); }
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--surface-inset);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      gap: 8px;
+    }
+
+    /* ── Power-user keyboard features ── */
+    .quick-link { position: relative; }
+    .hint-badge {
+      position: absolute;
+      top: -9px; left: -6px;
+      min-width: 18px; height: 18px;
+      padding: 0 5px;
+      display: grid; place-items: center;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--on-accent, #111);
+      font: 700 0.68rem/1 ui-monospace, "JetBrains Mono", monospace;
+      text-transform: uppercase;
+      box-shadow: var(--shadow-soft);
+      pointer-events: none;
+    }
+    body.hint-mode #search-form { opacity: 0.5; }
+    body.hint-mode .quick-link { border-color: var(--border-focus); }
+    #mode-pill {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      max-width: 94vw;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-focus);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      z-index: 60;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-mid);
+    }
+    #suggest-list {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0; right: 0;
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 6px;
+      /* opaque underlay: a backdrop-filter nested inside the form can't blur what's behind it */
+      background-color: var(--dropdown-underlay);
+      background-image: linear-gradient(var(--bg-modal), var(--bg-modal));
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: var(--shadow-mid);
+      z-index: 30;
+    }
+    body.suggest-open .widget-item[data-widget="search"] { z-index: 30; }
+    .suggest-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      color: var(--color-search-placeholder, var(--text-secondary));
+      cursor: pointer;
+    }
+    .suggest-item.active { background: var(--color-search-engine-bg, var(--accent-soft)); color: var(--color-search-fg, var(--text-primary)); }
+    .suggest-kind { min-width: 46px; font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .suggest-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .suggest-hint { font-size: 0.74rem; opacity: 0.6; white-space: nowrap; }
+    #engine-btn.pulse { animation: eng-pulse 0.35s ease; }
+    @keyframes eng-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+    .kbd {
+      display: inline-block;
+      min-width: 22px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--kbd-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font: 600 0.72rem/1.4 ui-monospace, "JetBrains Mono", monospace;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .tag {
+      margin-left: 8px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.64rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .list-item { flex-wrap: wrap; }
+    .list-item .btn { white-space: nowrap; }
+    .li-main { flex: 1 1 160px; min-width: 0; }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    .key-input { width: 44px; text-align: center; font-family: ui-monospace, monospace; }
+    .key-input.bad { border-color: #d16b6b !important; }
+    .list-item.capturing { outline: 1.5px solid var(--accent); background: var(--accent-soft); }
+    #capture-status { min-height: 1.2em; margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
+    #capture-status[data-kind="warn"] { color: #d9a566; }
+    #capture-status[data-kind="ok"] { color: var(--accent); }
+    #power-subs { display: flex; flex-direction: column; gap: 10px; transition: opacity 0.2s; }
+    #power-subs.dim { opacity: 0.45; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.84rem; }
+
+    #help-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--overlay-scrim);
+      backdrop-filter: blur(8px);
+      z-index: 110;
+      align-items: center; justify-content: center;
+    }
+    #help-overlay.open { display: flex; }
+    #help-modal {
+      width: 560px; max-width: 94vw; max-height: 82vh; overflow-y: auto;
+      padding: 22px 26px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-strong);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .help-section { display: flex; flex-direction: column; gap: 6px; }
+    .help-title { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+    .help-row { display: flex; align-items: center; gap: 12px; font-size: 0.84rem; color: var(--text-secondary); }
+    .help-row .kbd { min-width: 84px; }
+
+    /* Wallpaper readability shields */
+    body.has-wallpaper #clock-seconds,
+    body.has-wallpaper #clock-ampm {
+      color: var(--color-clock-sec, var(--wp-clock-sec, var(--text-secondary)));
+    }
+    body.has-wallpaper #greeting-display {
+      color: var(--color-greeting, var(--wp-greeting-fg, var(--text-secondary)));
+    }
+    body.has-wallpaper #search-form {
+      backdrop-filter: var(--search-backdrop, blur(20px) saturate(1.25));
+      box-shadow: var(--search-shadow, var(--shadow-mid));
+      border-color: var(--color-search-border, var(--wp-widget-border, var(--border-subtle)));
+    }
+    body.has-wallpaper #search-form:focus-within {
+      border-color: var(--border-focus);
+    }
+    body.has-wallpaper .quick-link {
+      backdrop-filter: var(--links-backdrop, blur(14px) saturate(1.2));
+      box-shadow: var(--links-shadow, var(--shadow-soft));
+      border-color: var(--color-links-border, var(--wp-widget-border, var(--border-subtle)));
+    }
+    body.has-wallpaper .quick-link:hover {
+      border-color: var(--border-focus);
+    }
+    body.has-wallpaper #settings-trigger,
+    body.has-wallpaper #edit-trigger {
+      opacity: 0.62;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-soft);
+    }
+    body.has-wallpaper #settings-trigger:hover,
+    body.has-wallpaper #edit-trigger:hover {
+      opacity: 1;
+    }
+    body.has-wallpaper.wp-shield-shadow #clock-display,
+    body.has-wallpaper.wp-shield-shadow #greeting-display {
+      text-shadow: var(--wp-text-shadow, 0 1px 2px rgba(0, 0, 0, 0.55), 0 4px 20px rgba(0, 0, 0, 0.45));
+    }
+    body.has-wallpaper.wp-shield-frosted:not(.edit-mode) .widget-item[data-widget="clock"] {
+      background: var(--wp-card-bg, var(--bg-surface));
+      border: 1px solid var(--wp-card-border, var(--border-subtle));
+      backdrop-filter: var(--wp-card-backdrop, blur(18px) saturate(1.2));
+      border-radius: 22px;
+      padding: 12px 28px;
+      box-shadow: var(--shadow-mid);
+    }
+    body.has-wallpaper.wp-shield-frosted:not(.edit-mode) .widget-item[data-widget="greeting"] {
+      background: var(--wp-card-bg, var(--bg-surface));
+      border: 1px solid var(--wp-card-border, var(--border-subtle));
+      backdrop-filter: var(--wp-card-backdrop, blur(16px) saturate(1.2));
+      border-radius: 999px;
+      padding: 7px 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Compact loaded-media strip (Background tab) */
+    .bg-media-strip {
+      height: 56px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      border: 1px dashed var(--border-focus);
+      background: var(--surface-inset);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .bg-media-strip.dragover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .bg-thumb {
+      width: 60px;
+      height: 40px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+    .bg-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .bg-thumb svg { width: 18px; height: 18px; opacity: 0.85; }
+    .bg-media-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bg-meta {
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bg-meta-sub {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .form-2row { display: flex; flex-direction: column; gap: 6px; }
+    .form-row { display: flex; gap: 6px; align-items: center; }
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .danger-zone {
+      background: rgba(209, 107, 107, 0.06);
+      border-color: rgba(209, 107, 107, 0.28);
+    }
+    .danger-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #f08a8a;
+    }
+    .link-hint-inline {
+      width: 30px !important;
+      padding: 4px 2px !important;
+      text-align: center;
+      font-family: ui-monospace, "JetBrains Mono", monospace;
+      font-size: 0.74rem !important;
+      text-transform: lowercase;
+    }
+    .link-hint-inline.bad { border-color: #d16b6b !important; }
+    .font-combo {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .font-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 190px;
+      overflow-y: auto;
+      padding: 4px;
+      border-radius: 10px;
+      background-color: var(--dropdown-underlay);
+      background-image: linear-gradient(var(--bg-modal), var(--bg-modal));
+      border: 1px solid var(--border-focus);
+      box-shadow: var(--shadow-mid);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .font-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .font-option:hover,
+    .font-option.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .font-option-empty {
+      padding: 7px 9px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+    .font-option-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .font-option-sample {
+      font-size: 0.72rem;
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+    .font-select-wrap {
+      position: relative;
+      min-width: 164px;
+    }
+    .font-select-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .font-select-btn:hover,
+    .font-select-btn:focus,
+    .font-select-btn[aria-expanded="true"] {
+      border-color: var(--border-focus);
+      outline: none;
+    }
+    .font-select-btn svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .font-select-wrap .font-dropdown {
+      min-width: 210px;
+      left: auto;
+      right: 0;
+    }
+    .bg-status {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin: 0;
+      min-height: 1.1em;
+    }
+    .bg-status[data-kind="ok"] { color: var(--accent); }
+    .bg-status[data-kind="warn"] { color: #d9a566; }
+    .bg-status[data-kind="err"] { color: #e07b7b; }
+    #bg-options.dim { opacity: 0.45; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+  <script src="desktop-theme.js"></script>
+</head>
+<body>
+  <div id="bg-layer" aria-hidden="true">
+    <img id="bg-image" alt="" hidden>
+    <video id="bg-video" autoplay loop muted playsinline preload="auto" hidden></video>
+    <div id="bg-scrim"></div>
+    <div id="bg-vignette"></div>
+  </div>
+  <div id="guide-v" class="guide-line"></div>
+  <div id="guide-h" class="guide-line"></div>
+
+  <div id="drag-banner">
+    <div class="banner-text">
+      <strong>Free canvas</strong>
+      <span class="banner-hint">Drag to move · arrows nudge (Shift ×6, Ctrl 1px) · Ctrl = no snap · double-click resets · Esc cancels</span>
+    </div>
+    <button id="reset-sel-btn" class="btn btn-ghost" disabled>Reset selected</button>
+    <button id="reset-all-btn" class="btn btn-ghost">Reset all</button>
+    <button id="done-drag-btn" class="btn">Lock Layout</button>
+  </div>
+
+  <main id="canvas-root">
+    <div id="widget-stack">
+      <div class="widget-item" data-widget="clock">
+        <div id="clock-display">
+          <span id="clock-hm">12:00</span>
+          <span id="clock-seconds">00</span>
+          <span id="clock-ampm">PM</span>
+        </div>
+      </div>
+
+      <div class="widget-item" data-widget="greeting">
+        <div id="greeting-display">Monday, Nov 2 · Good evening</div>
+      </div>
+
+      <div class="widget-item" data-widget="search">
+        <form id="search-form" autocomplete="off">
+          <button type="button" id="engine-btn" title="Click to switch search engine">Brave</button>
+          <span id="bang-badge"></span>
+          <input type="text" id="search-input" placeholder="Search Brave, or type !bang / /command..." autofocus>
+          <span id="calc-preview" title="Click to copy"></span>
+          <div id="suggest-list" hidden></div>
+        </form>
+      </div>
+
+      <div class="widget-item" data-widget="links">
+        <div id="links-container"></div>
+      </div>
+    </div>
+  </main>
+
+  <button id="edit-trigger" title="Edit layout (Alt + .)" aria-label="Edit layout">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="5 9 2 12 5 15"></polyline><polyline points="9 5 12 2 15 5"></polyline>
+      <polyline points="15 19 12 22 9 19"></polyline><polyline points="19 9 22 12 19 15"></polyline>
+      <line x1="2" y1="12" x2="22" y2="12"></line><line x1="12" y1="2" x2="12" y2="22"></line>
+    </svg>
+  </button>
+
+  <button id="settings-trigger" title="Settings (Alt + ,)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <div id="mode-pill" hidden></div>
+
+  <div id="help-overlay">
+    <div id="help-modal">
+      <div class="pane-title">Keyboard cheat sheet</div>
+      <div id="help-body"></div>
+    </div>
+  </div>
+
+  <div id="settings-overlay">
+    <div id="settings-modal" role="dialog" aria-modal="false" aria-label="Clover NTP Settings">
+      <aside id="settings-sidebar" aria-label="Settings sections">
+        <div class="nav-group-label">Look &amp; Feel</div>
+        <button type="button" class="tab-btn active" data-tab="tab-theme" data-title="Theme &amp; Style" data-sub="Palette source and per-widget visual overrides." title="Theme &amp; Style" aria-label="Theme &amp; Style">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>
+          <span class="tab-label">Theme &amp; Style</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-bg" data-title="Background" data-sub="Image, GIF/WebP, or live video with adaptive scrim." title="Background" aria-label="Background">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20"/></svg>
+          <span class="tab-label">Background</span>
+        </button>
+
+        <div class="nav-group-label">Workspace</div>
+        <button type="button" class="tab-btn" data-tab="tab-layout" data-title="Layout &amp; Text" data-sub="Positioning, widget order, clock, and greeting." title="Layout &amp; Text" aria-label="Layout &amp; Text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="tab-label">Layout &amp; Text</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-search" data-title="Search &amp; Bangs" data-sub="Bar dimensions, hint text, engines, and commands." title="Search &amp; Bangs" aria-label="Search &amp; Bangs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="tab-label">Search &amp; Bangs</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-links" data-title="Quick Links" data-sub="Manage link pills, order, and hint keys." title="Quick Links" aria-label="Quick Links">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+          <span class="tab-label">Quick Links</span>
+        </button>
+
+        <div class="nav-group-label">System</div>
+        <button type="button" class="tab-btn" data-tab="tab-keys" data-title="Keyboard" data-sub="Power-user navigation and command shortcuts." title="Keyboard" aria-label="Keyboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg>
+          <span class="tab-label">Keyboard</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-data" data-title="Data &amp; Reset" data-sub="Export or import dotfiles and media bundles." title="Data &amp; Reset" aria-label="Data &amp; Reset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          <span class="tab-label">Data &amp; Reset</span>
+        </button>
+
+        <div class="sidebar-footer">
+          <button type="button" id="close-settings-btn" class="btn" title="Done (Esc)" aria-label="Done">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span class="done-label">Done</span>
+          </button>
+          <span class="sidebar-version">v1.2</span>
+        </div>
+      </aside>
+
+      <div id="settings-main">
+        <header id="settings-header">
+          <div class="settings-header-text">
+            <div id="settings-pane-title">Theme &amp; Style</div>
+            <div id="settings-pane-sub">Palette source and per-widget visual overrides.</div>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="peek-settings-btn" class="header-icon-btn" title="Click &amp; Hold to Peek" aria-label="Click &amp; Hold to Peek">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" id="header-close-btn" class="header-icon-btn" title="Close (Esc)" aria-label="Close settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section id="settings-content">
+          <!-- TAB 1: THEME & STYLE -->
+          <div id="tab-theme" class="tab-pane active">
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span>Theme Source</span>
+                <select id="sel-theme-mode">
+                  <option value="monochrome">Monochrome Ink (Default)</option>
+                  <option value="clover">Clover Moss</option>
+                  <option value="ochre">Chiaroscuro Ochre</option>
+                  <option value="crimson">Crimson Fidelity</option>
+                  <option value="nocturne">Nocturne Indigo</option>
+                  <option value="arctic">Arctic Slate</option>
+                  <option value="amethyst">Dusk Amethyst</option>
+                  <option value="paper">Paper Ink (Light)</option>
+                  <option value="background">Background Image (Sync)</option>
+                  <option value="desktop">Desktop Sync</option>
+                  <option value="custom">Custom Seed Hex</option>
+                </select>
+              </div>
+              <p id="theme-bg-status" class="bg-status" style="margin-top:-4px;" role="status"></p>
+              <div class="ctrl-row">
+                <span>Custom Seed Hex</span>
+                <input type="text" id="inp-seed" placeholder="#d4be98" style="width:105px">
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span><strong>Browser Toolbar Theme</strong></span>
+                <button type="button" id="export-theme-btn" class="btn btn-sm">Export Theme (.zip)</button>
+              </div>
+              <p class="bg-status" style="margin-top:-2px;">Exports a matching Chromium toolbar/tab theme for your active palette (presets, custom hex, or wallpaper sync). Chromium requires loading it once via Extensions → Load unpacked; overwrite &amp; reload to update.</p>
+              <p id="theme-export-status" class="bg-status" role="status"></p>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span><strong>Widget Styling</strong></span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" id="reset-widget-style-btn" class="btn btn-ghost btn-sm" title="Reset overrides for this widget">Reset Widget</button>
+                  <button type="button" id="reset-all-colors-btn" class="btn btn-ghost btn-sm" title="Reset all widget styling overrides">Reset All</button>
+                </div>
+              </div>
+
+              <div class="style-pills" role="tablist" aria-label="Widget styling">
+                <button type="button" class="style-pill active" data-style="clock" role="tab" aria-selected="true">Clock<span class="style-pill-dot" aria-hidden="true"></span></button>
+                <button type="button" class="style-pill" data-style="greeting" role="tab" aria-selected="false">Greeting<span class="style-pill-dot" aria-hidden="true"></span></button>
+                <button type="button" class="style-pill" data-style="search" role="tab" aria-selected="false">Search<span class="style-pill-dot" aria-hidden="true"></span></button>
+                <button type="button" class="style-pill" data-style="links" role="tab" aria-selected="false">Links<span class="style-pill-dot" aria-hidden="true"></span></button>
+              </div>
+
+              <!-- Clock style pane -->
+              <div class="style-pane active" data-style-pane="clock">
+                <div class="style-subblock">
+                  <div class="color-section-header">Typography</div>
+                  <div class="ctrl-row">
+                    <span>Time Text</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-clockText" title="Pick color">
+                      <input type="text" id="inp-clockText" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-clockText-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset clock text color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Opacity</span>
+                    <input type="range" id="rng-opac-clockText" min="0" max="100" value="100">
+                    <span id="val-opac-clockText" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-clockText-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset clock text opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Greeting style pane -->
+              <div class="style-pane" data-style-pane="greeting">
+                <div class="style-subblock">
+                  <div class="color-section-header">Typography</div>
+                  <div class="ctrl-row">
+                    <span>Greeting Text</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-greetingText" title="Pick color">
+                      <input type="text" id="inp-greetingText" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-greetingText-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset greeting text color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Opacity</span>
+                    <input type="range" id="rng-opac-greetingText" min="0" max="100" value="100">
+                    <span id="val-opac-greetingText" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-greetingText-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset greeting text opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Search style pane -->
+              <div class="style-pane" data-style-pane="search">
+                <div class="style-subblock">
+                  <div class="color-section-header">Surface</div>
+                  <div class="ctrl-row">
+                    <span>Background</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-searchBg" title="Pick color">
+                      <input type="text" id="inp-searchBg" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-searchBg-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset search background color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>BG opacity</span>
+                    <input type="range" id="rng-opac-searchBg" min="0" max="100" value="100">
+                    <span id="val-opac-searchBg" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-searchBg-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset search background opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Glass blur</span>
+                    <input type="range" id="rng-blur-searchBg" min="0" max="32" value="16">
+                    <span id="val-blur-searchBg" class="ctrl-val">16px</span>
+                    <button type="button" id="reset-blur-searchBg-btn" class="icon-reset-btn" title="Reset to 16px" aria-label="Reset search glass blur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+
+                <div class="style-subblock">
+                  <div class="color-section-header">Typography</div>
+                  <div class="ctrl-row">
+                    <span>Input Text</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-searchFg" title="Pick color">
+                      <input type="text" id="inp-searchFg" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-searchFg-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset search text color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Text opacity</span>
+                    <input type="range" id="rng-opac-searchFg" min="0" max="100" value="100">
+                    <span id="val-opac-searchFg" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-searchFg-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset search text opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                  <div class="ctrl-row">
+                    <span>Search Hint</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-searchHint" title="Pick color">
+                      <input type="text" id="inp-searchHint" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-searchHint-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset search hint color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Hint opacity</span>
+                    <input type="range" id="rng-opac-searchHint" min="0" max="100" value="100">
+                    <span id="val-opac-searchHint" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-searchHint-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset search hint opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+
+                <div class="style-subblock">
+                  <div class="color-section-header">Engine Badge</div>
+                  <div class="ctrl-row">
+                    <span>Badge Color</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-searchEngine" title="Pick color">
+                      <input type="text" id="inp-searchEngine" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-searchEngine-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset engine badge color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Badge opacity</span>
+                    <input type="range" id="rng-opac-searchEngine" min="0" max="100" value="100">
+                    <span id="val-opac-searchEngine" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-searchEngine-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset engine badge opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Links style pane -->
+              <div class="style-pane" data-style-pane="links">
+                <div class="style-subblock">
+                  <div class="color-section-header">Surface</div>
+                  <div class="ctrl-row">
+                    <span>Pill Background</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-linksBg" title="Pick color">
+                      <input type="text" id="inp-linksBg" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-linksBg-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset link pill background color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>BG opacity</span>
+                    <input type="range" id="rng-opac-linksBg" min="0" max="100" value="100">
+                    <span id="val-opac-linksBg" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-linksBg-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset link pill background opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Glass blur</span>
+                    <input type="range" id="rng-blur-linksBg" min="0" max="32" value="14">
+                    <span id="val-blur-linksBg" class="ctrl-val">14px</span>
+                    <button type="button" id="reset-blur-linksBg-btn" class="icon-reset-btn" title="Reset to 14px" aria-label="Reset link pill glass blur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+
+                <div class="style-subblock">
+                  <div class="color-section-header">Typography</div>
+                  <div class="ctrl-row">
+                    <span>Link Text</span>
+                    <div class="color-input-pair">
+                      <input type="color" id="picker-linksFg" title="Pick color">
+                      <input type="text" id="inp-linksFg" placeholder="Theme" maxlength="7">
+                      <button type="button" id="reset-linksFg-btn" class="icon-reset-btn" title="Reset to theme default" aria-label="Reset link text color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="opacity-row">
+                    <span>Text opacity</span>
+                    <input type="range" id="rng-opac-linksFg" min="0" max="100" value="100">
+                    <span id="val-opac-linksFg" class="ctrl-val">100%</span>
+                    <button type="button" id="reset-opac-linksFg-btn" class="icon-reset-btn" title="Reset to 100%" aria-label="Reset link text opacity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: BACKGROUND -->
+          <div id="tab-bg" class="tab-pane">
+            <div class="ctrl-group">
+              <label class="check-row">
+                <span><strong>Use background media</strong></span>
+                <input type="checkbox" id="chk-bg-enabled">
+              </label>
+
+              <div id="bg-dropzone" class="bg-media-strip">
+                <div class="bg-thumb" id="bg-thumb">
+                  <img id="bg-thumb-img" alt="" hidden>
+                  <svg id="bg-thumb-video-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+                  <svg id="bg-thumb-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20"/></svg>
+                </div>
+                <div class="bg-media-info">
+                  <span id="bg-meta" class="bg-meta">No media selected</span>
+                  <span id="bg-meta-sub" class="bg-meta-sub">Drop image or MP4/WebM video</span>
+                </div>
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                  <button type="button" id="bg-upload-btn" class="btn btn-sm">Choose…</button>
+                  <button type="button" id="bg-clear-btn" class="btn btn-ghost btn-sm" hidden>Remove</button>
+                  <input type="file" id="bg-file-input" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.ogv,.mov,.m4v" hidden>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <input type="text" id="inp-bg-url" placeholder="Image or MP4/WebM URL (https://…)" style="flex:1">
+                <button type="button" id="bg-url-btn" class="btn btn-ghost btn-sm">Load URL</button>
+              </div>
+              <p id="bg-status" class="bg-status" role="status"></p>
+            </div>
+
+            <div id="bg-options" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="ctrl-group" id="bg-video-controls" hidden>
+                <div class="ctrl-row">
+                  <span><strong>Live Wallpaper</strong></span>
+                  <button type="button" id="bg-play-btn" class="btn btn-ghost btn-sm">Pause</button>
+                </div>
+                <div class="ctrl-row"><span>Playback Speed</span><span id="val-bg-speed" class="ctrl-val">1.0×</span></div>
+                <input type="range" id="rng-bg-speed" min="0.25" max="2" step="0.05" value="1">
+                <label class="check-row">
+                  <span>Pause video when tab is hidden</span>
+                  <input type="checkbox" id="chk-bg-pause-hidden">
+                </label>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-row">
+                  <span><strong>Readability &amp; Scrim</strong></span>
+                  <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem;">
+                    <input type="checkbox" id="chk-bg-auto"> Auto-contrast
+                  </label>
+                </div>
+                <p id="bg-contrast-info" class="bg-status"></p>
+
+                <div class="ctrl-row"><span>Overlay Dim (min when auto)</span><span id="val-bg-overlay" class="ctrl-val">38%</span></div>
+                <input type="range" id="rng-bg-overlay" min="0" max="90" value="38">
+
+                <div class="ctrl-row">
+                  <span>Overlay Tone</span>
+                  <select id="sel-bg-tone">
+                    <option value="auto">Auto (text polarity)</option>
+                    <option value="theme">Theme tint</option>
+                    <option value="dark">Dark charcoal</option>
+                    <option value="light">Light wash</option>
+                  </select>
+                </div>
+
+                <div class="ctrl-row">
+                  <span>Text Readability Shield</span>
+                  <select id="sel-bg-shield">
+                    <option value="shadow">Soft shadow</option>
+                    <option value="frosted">Frosted card</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+                <div id="bg-card-blur-row" hidden style="display:flex; flex-direction:column; gap:6px;">
+                  <div class="ctrl-row"><span>Frosted Card Blur</span><span id="val-bg-card-blur" class="ctrl-val">18px</span></div>
+                  <input type="range" id="rng-bg-card-blur" min="0" max="32" value="18">
+                </div>
+
+                <div class="ctrl-row"><span>Background Blur</span><span id="val-bg-blur" class="ctrl-val">0px</span></div>
+                <input type="range" id="rng-bg-blur" min="0" max="24" value="0">
+
+                <div class="ctrl-row"><span>Vignette</span><span id="val-bg-vignette" class="ctrl-val">35%</span></div>
+                <input type="range" id="rng-bg-vignette" min="0" max="100" value="35">
+              </div>
+
+              <div class="ctrl-group">
+                <div class="color-section-header">Framing</div>
+                <div class="ctrl-row">
+                  <span>Image Fit</span>
+                  <select id="sel-bg-fit">
+                    <option value="cover">Cover (fill screen)</option>
+                    <option value="contain">Contain (full image)</option>
+                  </select>
+                </div>
+                <div class="ctrl-row">
+                  <span>Focal Position</span>
+                  <select id="sel-bg-pos">
+                    <option value="center">Center</option>
+                    <option value="top">Top</option>
+                    <option value="bottom">Bottom</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+                <div class="ctrl-row"><span>Image Opacity</span><span id="val-bg-opac" class="ctrl-val">100%</span></div>
+                <input type="range" id="rng-bg-opac" min="10" max="100" value="100">
+              </div>
+            </div>
+
+            <div class="pane-sub">
+              Local media lives in IndexedDB (excluded from JSON exports). Static images &gt;2560px or &gt;4 MB auto-resize; GIF/WebP/videos stay original.
+            </div>
+          </div>
+
+          <!-- TAB 3: LAYOUT & TEXT -->
+          <div id="tab-layout" class="tab-pane">
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span>Positioning Mode</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" id="mode-stack-btn" class="btn btn-sm">Stack Flow</button>
+                  <button type="button" id="mode-free-btn" class="btn btn-ghost btn-sm">Free Canvas</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-group" id="stack-controls">
+              <div class="ctrl-row"><span>Vertical Center</span><span id="val-top" class="ctrl-val">42%</span></div>
+              <input type="range" id="rng-top" min="15" max="75" value="42">
+
+              <div class="ctrl-row"><span>Horizontal Center</span><span id="val-left" class="ctrl-val">50%</span></div>
+              <input type="range" id="rng-left" min="20" max="80" value="50">
+
+              <div class="ctrl-row"><span>Spacing Between Widgets</span><span id="val-gap" class="ctrl-val">18px</span></div>
+              <input type="range" id="rng-gap" min="4" max="64" value="18">
+            </div>
+
+            <div class="ctrl-group" id="free-controls" hidden>
+              <div class="ctrl-row">
+                <span>Free canvas</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" id="edit-pos-btn" class="btn btn-sm">Edit positions</button>
+                  <button type="button" id="reset-pos-btn" class="btn btn-ghost btn-sm">Reset</button>
+                </div>
+              </div>
+              <div class="pane-sub">Drag widgets, nudge with arrows, hold Ctrl to bypass snapping. Shortcut: Alt + .</div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="color-section-header">Visible Widgets &amp; Order</div>
+              <div id="widget-order-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span class="color-section-header">Fonts</span>
+                <button type="button" id="scan-fonts-btn" class="btn btn-ghost btn-sm" title="Scan all installed system fonts (asks browser permission)" hidden>Scan all</button>
+              </div>
+              <div class="ctrl-row">
+                <span>Base / UI Font</span>
+                <div class="font-select-wrap">
+                  <button type="button" id="sel-ui-font" class="font-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ui-preset-list">
+                    <span id="sel-ui-font-label">System UI</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div id="ui-preset-list" class="font-dropdown" role="listbox" hidden></div>
+                </div>
+              </div>
+              <div id="ui-font-custom-row" hidden style="display:flex; flex-direction:column; gap:4px;">
+                <div class="font-combo">
+                  <input type="text" id="inp-ui-font" placeholder="Search installed fonts (e.g. jet, inter, hack)…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ui-font-list">
+                  <div id="ui-font-list" class="font-dropdown" role="listbox" hidden></div>
+                </div>
+                <p id="ui-font-status" class="bg-status" role="status"></p>
+              </div>
+              <div class="ctrl-row">
+                <span>Clock Font</span>
+                <div class="font-select-wrap">
+                  <button type="button" id="sel-clock-font" class="font-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="clock-preset-list">
+                    <span id="sel-clock-font-label">Same as UI</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div id="clock-preset-list" class="font-dropdown" role="listbox" hidden></div>
+                </div>
+              </div>
+              <div id="clock-font-custom-row" hidden style="display:flex; flex-direction:column; gap:4px;">
+                <div class="font-combo">
+                  <input type="text" id="inp-clock-font" placeholder="Search installed fonts (e.g. inter disp, mono)…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="clock-font-list">
+                  <div id="clock-font-list" class="font-dropdown" role="listbox" hidden></div>
+                </div>
+                <p id="clock-font-status" class="bg-status" role="status"></p>
+              </div>
+              <p id="fonts-scan-status" class="bg-status" role="status"></p>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="color-section-header">Clock</div>
+              <div class="ctrl-row"><span>Font Size</span><span id="val-csize" class="ctrl-val">8rem</span></div>
+              <input type="range" id="rng-csize" min="2.4" max="8.5" step="0.1" value="8">
+
+              <div class="ctrl-row"><span>Boldness (Weight)</span><span id="val-cweight" class="ctrl-val">450</span></div>
+              <input type="range" id="rng-cweight" min="100" max="800" step="50" value="450">
+
+              <div class="ctrl-row">
+                <span>Format</span>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <label><input type="checkbox" id="chk-24h"> 24-Hour</label>
+                  <label><input type="checkbox" id="chk-sec"> Seconds</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="color-section-header">Greeting &amp; Date</div>
+              <div class="ctrl-row"><span>Font Size</span><span id="val-gsize" class="ctrl-val">1.05rem</span></div>
+              <input type="range" id="rng-gsize" min="0.75" max="2.0" step="0.05" value="1.05">
+
+              <div class="ctrl-row"><span>Boldness</span><span id="val-gweight" class="ctrl-val">400</span></div>
+              <input type="range" id="rng-gweight" min="200" max="700" step="50" value="400">
+
+              <div class="ctrl-row">
+                <span>Custom Name</span>
+                <input type="text" id="inp-name" placeholder="Optional" style="width:160px">
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: SEARCH & BANGS -->
+          <div id="tab-search" class="tab-pane">
+            <div class="ctrl-group">
+              <div class="color-section-header">Search Bar</div>
+              <div class="ctrl-row"><span>Width</span><span id="val-swidth" class="ctrl-val">540px</span></div>
+              <input type="range" id="rng-swidth" min="340" max="860" step="10" value="540">
+
+              <div class="ctrl-row"><span>Height</span><span id="val-sheight" class="ctrl-val">50px</span></div>
+              <input type="range" id="rng-sheight" min="38" max="68" step="2" value="50">
+
+              <div class="ctrl-row">
+                <span>Custom Hint</span>
+                <input type="text" id="inp-search-hint" placeholder="Default search hint" style="flex:1; max-width:210px;">
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="color-section-header">Search Engines</div>
+              <div id="engines-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+              <div class="form-2row" style="padding-top:4px; border-top:1px solid var(--border-subtle);">
+                <input type="text" id="new-eng-name" placeholder="Engine name (e.g. Kagi)">
+                <div class="form-row">
+                  <input type="text" id="new-eng-url" placeholder="https://example.com/search?q={q}" style="flex:1">
+                  <button type="button" id="add-eng-btn" class="btn btn-sm">Add</button>
+                </div>
+              </div>
+              <p id="engine-status" class="pane-sub" style="margin:0"></p>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="color-section-header">!Bangs &amp; /Slash Commands</div>
+              <div class="pane-sub">Use <code>{q}</code> for search queries, or omit it for direct launch.</div>
+              <div class="form-2row">
+                <div class="form-row">
+                  <input type="text" id="new-bang-trig" placeholder="!w or /gh" style="width:96px">
+                  <input type="text" id="new-bang-label" placeholder="Label (Wikipedia)" style="flex:1">
+                </div>
+                <div class="form-row">
+                  <input type="text" id="new-bang-url" placeholder="https://...{q}" style="flex:1">
+                  <button type="button" id="add-bang-btn" class="btn btn-sm">Add</button>
+                </div>
+              </div>
+              <div id="bangs-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- TAB 5: QUICK LINKS -->
+          <div id="tab-links" class="tab-pane">
+            <div class="ctrl-group">
+              <div class="color-section-header">Add Quick Link</div>
+              <div class="form-2row">
+                <input type="text" id="new-link-title" placeholder="Title (e.g. GitHub)">
+                <div class="form-row">
+                  <input type="text" id="new-link-url" placeholder="https://..." style="flex:1">
+                  <button type="button" id="add-link-btn" class="btn btn-sm">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span class="color-section-header">Saved Links</span>
+                <span id="links-hint-note" class="pane-sub" hidden>Hint key (blank = auto)</span>
+              </div>
+              <div id="links-edit-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: KEYBOARD -->
+          <div id="tab-keys" class="tab-pane">
+            <div class="ctrl-group">
+              <label class="check-row"><span><strong>Power-user mode</strong> (master switch)</span><input type="checkbox" id="chk-power"></label>
+              <div id="power-subs">
+                <label class="check-row"><span>Tab / Shift+Tab cycle search engines</span><input type="checkbox" id="chk-tabcycle"></label>
+                <label class="check-row"><span>Link hint mode (Esc, then link key)</span><input type="checkbox" id="chk-hints"></label>
+                <label class="check-row"><span>Inline suggestions (links, bangs, engines)</span><input type="checkbox" id="chk-suggest"></label>
+                <label class="check-row"><span>Type anywhere to focus search</span><input type="checkbox" id="chk-typesearch"></label>
+                <div class="check-row"><span>Hint labels</span>
+                  <select id="sel-hintstyle"><option value="letters">Home-row letters</option><option value="numbers">Numbers first</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-row">
+                <span class="color-section-header">Command Shortcuts</span>
+                <button type="button" id="reset-keys-btn" class="btn btn-ghost btn-sm">Reset all</button>
+              </div>
+              <div id="keybinds-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+              <p id="capture-status" role="status"></p>
+            </div>
+          </div>
+
+          <!-- TAB 7: DATA & RESET -->
+          <div id="tab-data" class="tab-pane">
+            <div class="ctrl-group">
+              <div class="color-section-header">Backup &amp; Restore</div>
+              <div class="backup-grid">
+                <button type="button" id="export-btn" class="btn btn-ghost" title="Lightweight JSON dotfile (settings only)">Export Settings</button>
+                <button type="button" id="export-bundle-btn" class="btn btn-ghost" title="ZIP bundle with settings + local image/video">Export Bundle (.zip)</button>
+              </div>
+              <button type="button" id="import-btn" class="btn" style="width:100%" title="Import a .json dotfile or .zip bundle">Import Backup…</button>
+              <input type="file" id="import-file" accept="application/json,.json,application/zip,.zip" hidden>
+              <div class="pane-sub">
+                <strong>.json</strong> = tiny settings dotfile (no local image/video; remote URLs kept). <strong>.zip</strong> = includes local wallpaper/video (larger, binary). Import accepts both.
+              </div>
+              <p id="backup-status" class="bg-status" role="status"></p>
+            </div>
+
+            <div class="ctrl-group danger-zone">
+              <div class="danger-title">Danger Zone</div>
+              <div class="pane-sub">Clears all saved settings, custom links/bangs, shortcuts, and local IndexedDB wallpaper/video media.</div>
+              <button type="button" id="reset-defaults-btn" class="btn btn-ghost" style="width:100%">Reset Defaults</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
