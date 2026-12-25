@@ -5,7 +5,7 @@
 <h1 align="center">Clover NTP</h1>
 
 <p align="center">
-  <b>A private, New Tab page for Chromium browsers, made to be riced.</b><br />
+  <b>A private New Tab page for Chromium browsers, made to be riced.</b><br />
   Live wallpapers, matching browser theming, minimal widgets and freely customizable. No permissions, no tracking.
 </p>
 
@@ -29,6 +29,7 @@ The two examples below are how I personally prefer it: a balance of ASCII aesthe
 
 ## Built-in Themes
 If you're feeling too lazy to tweak, here you go: 
+<br><br>
 
 <table>
   <tr>
