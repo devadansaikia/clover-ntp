@@ -179,5 +179,5 @@ Clover NTP is made for personal use and community work, under the [Clover NTP No
 - You're free to use, fork, modify, and contribute.
 - Commercial use is not allowed, even with credit.
 - Forks and rebrands must stay non-commercial, with their source publicly available under the same license.
-- Rebranded versions need meaningful changes, plus credit to Adan Saikia and a link to this repo.
+- Rebranded versions need meaningful changes, plus credit to the developer and a link to this repo.
  
